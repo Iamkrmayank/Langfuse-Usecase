@@ -1,0 +1,453 @@
+---
+title: Datasets
+description: Use Langfuse Datasets to create structured experiments to test and benchmark LLM applications.
+sidebarTitle: Datasets
+---
+
+# Datasets
+
+A dataset is a collection of inputs and expected outputs and is used to test your application. Both [UI-based](/docs/evaluation/experiments/experiments-via-ui) and [SDK-based](/docs/evaluation/experiments/experiments-via-sdk) experiments support Langfuse Datasets.
+
+_Langfuse Dataset View_
+
+<Frame fullWidth>![Datasets](/images/docs/datasets-overview.png)</Frame>
+
+## Why use datasets?
+
+- Create test cases for your application with real production traces
+- Collaboratively create and collect dataset items with your team
+- Have a single source of truth for your test data
+
+## Get Started
+
+<Steps>
+
+### Creating a dataset
+
+Datasets have a name which is unique within a project.
+
+
+
+<LangTabs items={["Python SDK", "JS/TS SDK", "Langfuse UI"]}>
+<Tab>
+
+```python
+langfuse.create_dataset(
+    name="<dataset_name>",
+    # optional description
+    description="My first dataset",
+    # optional metadata
+    metadata={
+        "author": "Alice",
+        "date": "2022-01-01",
+        "type": "benchmark"
+    }
+)
+```
+
+_See [Python SDK](/docs/sdk/python/sdk-v3) docs for details on how to initialize the Python client._
+
+</Tab>
+<Tab>
+
+```ts
+import { LangfuseClient } from "@langfuse/client"
+
+const langfuse = new LangfuseClient()
+
+await langfuse.api.datasets.create({
+  name: "<dataset_name>",
+  // optional description
+  description: "My first dataset",
+  // optional metadata
+  metadata: {
+    author: "Alice",
+    date: "2022-01-01",
+    type: "benchmark",
+  },
+});
+```
+
+</Tab>
+
+<Tab>
+
+1. **Navigate to** `Your Project` > `Datasets` 
+2. **Click on** `+ New dataset` to create a new dataset.
+
+<Frame fullWidth>
+![Create dataset](/images/docs/create_dataset.png)
+</Frame>
+
+</Tab>
+
+</LangTabs>
+
+
+
+### Upload or create new dataset items
+
+Dataset items can be added to a dataset by providing the input and optionally the expected output. If preferred, dataset items can be imported using the CSV uploader in the Langfuse UI.
+
+
+
+<LangTabs items={["Python SDK", "JS/TS SDK", "Langfuse UI"]}>
+<Tab>
+
+```python
+langfuse.create_dataset_item(
+    dataset_name="<dataset_name>",
+    # any python object or value, optional
+    input={
+        "text": "hello world"
+    },
+    # any python object or value, optional
+    expected_output={
+        "text": "hello world"
+    },
+    # metadata, optional
+    metadata={
+        "model": "llama3",
+    }
+)
+```
+
+_See [Python SDK](/docs/sdk/python/sdk-v3) docs for details on how to initialize the Python client._
+
+</Tab>
+<Tab>
+
+```ts
+import { LangfuseClient } from "@langfuse/client";
+
+const langfuse = new LangfuseClient();
+
+await langfuse.api.datasetItems.create({
+  datasetName: "<dataset_name>",
+  // any JS object or value
+  input: {
+    text: "hello world",
+  },
+  // any JS object or value, optional
+  expectedOutput: {
+    text: "hello world",
+  },
+  // metadata, optional
+  metadata: {
+    model: "llama3",
+  },
+});
+```
+
+_See [JS/TS SDK](/docs/sdk/typescript/guide) docs for details on how to initialize the JS/TS client._
+
+</Tab>
+
+<Tab>
+<Tabs items={["Add item", "Import CSV", "Add from trace"]}>
+
+<Tab>
+  <Video
+    src="https://static.langfuse.com/docs-videos/dataset-item-create.mp4"
+    aspectRatio={16 / 9}
+    gifStyle
+  />
+</Tab>
+
+<Tab>
+  <Video
+    src="https://static.langfuse.com/docs-videos/dataset-item-upload.mp4"
+    aspectRatio={16 / 9}
+    gifStyle
+  />
+  _Dataset uploads are meant to upload the input and expected output. If you already have generated outputs, please use the [Experiments SDK](/docs/evaluation/experiments/experiments-via-sdk)._
+
+</Tab>
+
+<Tab>
+  <Video
+    src="https://static.langfuse.com/docs-videos/datasets-add-from-trace.mp4"
+    aspectRatio={16 / 9}
+    gifStyle
+  />
+</Tab>
+
+</Tabs>
+
+</Tab>
+
+</LangTabs>
+
+
+</Steps>
+
+## Dataset Folders
+
+Datasets can be organized into virtual folders to group datasets serving similar use cases.
+To create a folder, add slashes (`/`) to a dataset name. The UI shows every segment ending with a `/` as a folder automatically.
+
+### Create and fetch a dataset in a folder
+
+Use the Langfuse UI or SDK to create and fetch a dataset in a folder by adding a slash (`/`) to a dataset name.
+
+<LangTabs items={["Python SDK", "JS/TS SDK", "Langfuse UI"]}>
+<Tab>
+
+```python
+from urllib.parse import quote
+
+# When using the dataset name as a path parameter, use URL encoding
+dataset_name = "evaluation/qa-dataset"
+encoded_name = quote(dataset_name, safe="")  # "evaluation%2Fqa-dataset"
+
+# Fetch a dataset in a folder
+langfuse.get_dataset(
+    name=encoded_name
+)
+
+```
+
+This fetches a dataset named `qa-dataset` in a folder named `evaluation`. The full dataset name remains `evaluation/qa-dataset`.
+
+</Tab>
+<Tab>
+
+```ts
+import { LangfuseClient } from "@langfuse/client";
+
+const langfuse = new LangfuseClient();
+
+// When using the dataset name as a path parameter, use URL encoding
+const datasetName = "evaluation/qa-dataset";
+const encodedName = encodeURIComponent(datasetName); // "evaluation%2Fqa-dataset"
+
+// Fetch a dataset in a folder
+await langfuse.dataset.get(encodedName);
+```
+
+This fetches a dataset named `qa-dataset` in a folder named `evaluation`. The full dataset name remains `evaluation/qa-dataset`.
+
+</Tab>
+<Tab>
+
+In the UI, create a dataset and use a slash (`/`) in the name field to organize it into a folder. Fetch it by navigating to the folder, clicking on the folder name and clicking on the dataset name in the list.
+
+</Tab>
+</LangTabs>
+
+<Callout type="info">
+  **URL Encoding**: When using dataset names with slashes as path parameters in
+  the API, use URL encoding. For example, in Python: `urllib.parse.quote(name,
+  safe="")`, in TypeScript: `encodeURIComponent(name)`.
+</Callout>
+
+## Schema Enforcement
+
+Optionally add JSON Schema validation to your datasets to ensure all dataset items conform to a defined structure. This helps maintain data quality, catch errors early, and ensure consistency across your team.
+
+You can define JSON schemas for `input` and/or `expectedOutput` fields when creating or updating a dataset. Once set, all dataset items are automatically validated against these schemas. Valid items are accepted, invalid items are rejected with detailed error messages showing the validation issue.
+
+<LangTabs items={["Python SDK", "JS/TS SDK", "Langfuse UI"]}>
+<Tab>
+
+```python
+langfuse.create_dataset(
+    name="qa-conversations",
+    input_schema={
+        "type": "object",
+        "properties": {
+            "messages": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "role": {"type": "string", "enum": ["user", "assistant", "system"]},
+                        "content": {"type": "string"}
+                    },
+                    "required": ["role", "content"]
+                }
+            }
+        },
+        "required": ["messages"]
+    },
+    expected_output_schema={
+        "type": "object",
+        "properties": {"response": {"type": "string"}},
+        "required": ["response"]
+    }
+)
+```
+
+</Tab>
+<Tab>
+
+```typescript
+await langfuse.createDataset({
+  name: "qa-conversations",
+  inputSchema: {
+    type: "object",
+    properties: {
+      messages: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            role: { type: "string", enum: ["user", "assistant", "system"] },
+            content: { type: "string" }
+          },
+          required: ["role", "content"]
+        }
+      }
+    },
+    required: ["messages"]
+  },
+  expectedOutputSchema: {
+    type: "object",
+    properties: { response: { type: "string" } },
+    required: ["response"]
+  }
+});
+```
+
+</Tab>
+<Tab>
+
+Navigate to **Datasets** → **New Dataset** or edit an existing dataset → Expand **Schema Validation** section → Add your JSON schemas → Click **Save**.
+
+</Tab>
+</LangTabs>
+
+## Create synthetic datasets
+
+Frequently, you want to create synthetic examples to test your application to bootstrap your dataset. LLMs are great at generating these by prompting for common questions/tasks.
+
+To get started have a look at this cookbook for examples on how to generate synthetic datasets:
+
+import { FileCode } from "lucide-react";
+
+<Cards num={1}>
+  <Card
+    title="Notebook: Synthetic Datasets"
+    href="/docs/evaluation/features/synthetic-datasets"
+    icon={<FileCode />}
+  />
+</Cards>
+
+## Create items from production data
+
+A common workflow is to select production traces where the application did not perform as expected. Then you let an expert add the expected output to test new versions of your application on the same data.
+
+<LangTabs items={["Python SDK", "JS/TS SDK", "Langfuse UI"]}>
+<Tab>
+
+```python
+langfuse.create_dataset_item(
+    dataset_name="<dataset_name>",
+    input={ "text": "hello world" },
+    expected_output={ "text": "hello world" },
+    # link to a trace
+    source_trace_id="<trace_id>",
+    # optional: link to a specific span, event, or generation
+    source_observation_id="<observation_id>"
+)
+```
+
+</Tab>
+<Tab>
+
+```ts
+import { LangfuseClient } from "@langfuse/client";
+
+const langfuse = new LangfuseClient();
+
+await langfuse.api.datasetItems.create({
+  datasetName: "<dataset_name>",
+  input: { text: "hello world" },
+  expectedOutput: { text: "hello world" },
+  // link to a trace
+  sourceTraceId: "<trace_id>",
+  // optional: link to a specific span, event, or generation
+  sourceObservationId: "<observation_id>",
+});
+```
+
+</Tab>
+<Tab>
+In the UI, use `+ Add to dataset` on any observation (span, event, generation) of a production trace.
+
+<Video
+  src="https://static.langfuse.com/docs-videos/datasets-add-from-trace.mp4"
+  aspectRatio={16 / 9}
+  gifStyle
+/>
+
+</Tab>
+</LangTabs>
+
+## Edit/archive dataset items
+
+You can edit or archive dataset items. Archiving items will remove them from future experiment runs.
+
+<LangTabs items={["Python SDK", "JS/TS SDK", "Langfuse UI"]}>
+
+<Tab>
+
+You can upsert items by providing the `id` of the item you want to update.
+
+```python
+langfuse.create_dataset_item(
+    id="<item_id>",
+    # example: update status to "ARCHIVED"
+    status="ARCHIVED"
+)
+```
+
+</Tab>
+<Tab>
+
+You can upsert items by providing the `id` of the item you want to update.
+
+```ts
+import { LangfuseClient } from "@langfuse/client";
+
+const langfuse = new LangfuseClient();
+
+await langfuse.api.datasetItems.create({
+  id: "<item_id>",
+  // example: update status to "ARCHIVED"
+  status: "ARCHIVED",
+});
+```
+
+</Tab>
+<Tab>
+In the UI, you can edit the item by clicking on the item id. To archive or delete the item, click on the dots next to the item and select `Archive` or `Delete`.
+
+<Frame fullWidth>![Delete items](/images/docs/dataset-delete-items.png)</Frame>
+
+</Tab>
+</LangTabs>
+
+## Dataset runs
+
+Once you created a dataset, you can test and evaluate your application based on it.
+
+import { Table, WandSparkles, CodeXml, Database } from "lucide-react";
+
+<Cards num={1}>
+
+  <Card
+    icon={<WandSparkles size="24" />}
+    title="Experiments via SDK"
+    href="/docs/evaluation/experiments/experiments-via-sdk"
+    arrow
+  />
+  <Card
+    icon={<CodeXml size="24" />}
+    title="Experiments via UI"
+    href="/docs/evaluation/experiments/experiments-via-ui"
+    arrow
+  />
+</Cards>
+
+Learn more about the [Experiments data model](/docs/evaluation/experiments/data-model).
